@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Drone Vision System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap)" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">◇</span>
+                <span class="logo-text">DRONE VISION</span>
+                <span class="logo-version">v2.0</span>
+            </div>
+            <div class="system-time">
+                <span id="current-time">--:--:--</span>
+                <span id="current-date">----/--/--</span>
+            </div>
+            <div class="system-status">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="system-status-text">INITIALIZING</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel - Telemetry -->
+            <aside class="panel left-panel">
+                <div class="panel-header">
+                    <span class="panel-title">◈ TELEMETRY</span>
+                </div>
+                
+                <div class="telemetry-grid">
+                    <div class="telemetry-item">
+                        <span class="telemetry-label">ALTITUDE</span>
+                        <span class="telemetry-value" id="altitude">---</span>
+                        <span class="telemetry-unit">m</span>
+                    </div>
+                    <div class="telemetry-item">
+                        <span class="telemetry-label">SPEED</span>
+                        <span class="telemetry-value" id="speed">---</span>
+                        <span class="telemetry-unit">m/s</span>
+                    </div>
+                    <div class="telemetry-item">
+                        <span class="telemetry-label">HEADING</span>
+                        <span class="telemetry-value" id="heading">---</span>
+                        <span class="telemetry-unit">°</span>
+                    </div>
+                    <div class="telemetry-item">
+                        <span class="telemetry-label">TEMPERATURE</span>
+                        <span class="telemetry-value" id="temperature">---</span>
+                        <span class="telemetry-unit">°C</span>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <span class="section-title">GPS COORDINATES</span>
+                    <div class="coordinates">
+                        <div class="coord">
+                            <span class="coord-label">LAT</span>
+                            <span class="coord-value" id="latitude">---.----</span>
+                        </div>
+                        <div class="coord">
+                            <span class="coord-label">LON</span>
+                            <span class="coord-value" id="longitude">---.----</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <span class="section-title">BATTERY STATUS</span>
+                    <div class="battery-container">
+                        <div class="battery-bar">
+                            <div class="battery-fill" id="battery-fill"></div>
+                        </div>
+                        <span class="battery-percent" id="battery-percent">---%</span>
+                    </div>
+                    <button class="btn btn-small" id="reset-battery-btn">RECHARGE</button>
+                </div>
+
+                <div class="panel-section">
+                    <span class="section-title">SIGNAL STRENGTH</span>
+                    <div class="signal-container">
+                        <div class="signal-bars">
+                            <div class="signal-bar" data-level="1"></div>
+                            <div class="signal-bar" data-level="2"></div>
+                            <div class="signal-bar" data-level="3"></div>
+                            <div class="signal-bar" data-level="4"></div>
+                            <div class="signal-bar" data-level="5"></div>
+                        </div>
+                        <span class="signal-percent" id="signal-percent">---%</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center - Video Feed -->
+            <section class="video-section">
+                <div class="video-container">
+                    <div class="video-overlay top-left">
+                        <span class="overlay-text">DRONE CAM 01</span>
+                    </div>
+                    <div class="video-overlay top-right">
+                        <span class="fps-display">FPS: <span id="fps">--</span></span>
+                    </div>
+                    <div class="video-overlay bottom-left">
+                        <span id="detection-count">DETECTIONS: 0</span>
+                    </div>
+                    <div class="video-overlay bottom-right">
+                        <span class="rec-indicator" id="rec-indicator">⬤ STANDBY</span>
+                    </div>
+                    
+                    <img id="video-feed" src="" alt="Drone Feed" class="video-feed hidden">
+                    <div id="video-placeholder" class="video-placeholder">
+                        <div class="placeholder-content">
+                            <span class="placeholder-icon">◇</span>
+                            <span class="placeholder-text">CAMERA OFFLINE</span>
+                            <span class="placeholder-subtext">Initialize system to begin surveillance</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-bar">
+                    <button class="btn btn-primary" id="start-btn">
+                        <span class="btn-icon">▶</span> START CAMERA
+                    </button>
+                    <button class="btn btn-danger" id="stop-btn" disabled>
+                        <span class="btn-icon">■</span> STOP CAMERA
+                    </button>
+                    <button class="btn btn-secondary" id="snapshot-btn" disabled>
+                        <span class="btn-icon">◉</span> CAPTURE
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel - Detection Info -->
+            <aside class="panel right-panel">
+                <div class="panel-header">
+                    <span class="panel-title">◈ DETECTION ANALYTICS</span>
+                </div>
+
+                <div class="panel-section">
+                    <span class="section-title">ACTIVE OBJECTS</span>
+                    <div class="object-counts" id="object-counts">
+                        <div class="no-detections">NO ACTIVE DETECTIONS</div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <span class="section-title">DETECTION LOG</span>
+                    <div class="detection-log" id="detection-log">
+                        <div class="log-entry">
+                            <span class="log-time">--:--:--</span>
+                            <span class="log-message">System initialized</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <span class="section-title">THREAT LEVEL</span>
+                    <div class="threat-indicator">
+                        <div class="threat-bar">
+                            <div class="threat-fill" id="threat-fill"></div>
+                        </div>
+                        <span class="threat-label" id="threat-label">MINIMAL</span>
+                    </div>
+                </div>
+
+                <!-- Mini Radar -->
+                <div class="panel-section">
+                    <span class="section-title">PROXIMITY RADAR</span>
+                    <div class="radar-container">
+                        <canvas id="radar-canvas" width="200" height="200"></canvas>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-left">
+                <span>◇ DRONE VISION SURVEILLANCE SYSTEM</span>
+            </div>
+            <div class="footer-center">
+                <span id="drone-status">STATUS: STANDBY</span>
+            </div>
+            <div class="footer-right">
+                <span>OPERATOR: AUTHORIZED</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Alert Sound (optional) -->
+    <audio id="alert-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdH2Onp2Xj4N4bmZkZWdpbHB0eX+FjJOZnqGjo6KenJmWkpCNi4mHhoWFhYaHiIqMjpCTlpmbnZ6fn56dnJqYlpSTkZCPjo6NjY2Ojo+QkZKUlZaXmJmZmZmYmJeWlZSTkpGQj46NjY2NjY6Oj5CRkpOUlZaXl5iYmJeXlpWUk5KRkI+OjY2NjY2Ojo+QkZKTlJWWl5eYmJiXl5aVlJOSkZCPjo2NjY2NjY6PkJGSk5SVlpeXmJiYl5eWlZSTkpGQj46NjY2NjY2Oj5CRkpOUlZaXl5iYmJeXlpWUk5KRkI+OjY2NjY2Njo+QkZKTlJWWl5eYmJiXl5aVlJOSkQ==" type="audio/wav">
+    </audio>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
